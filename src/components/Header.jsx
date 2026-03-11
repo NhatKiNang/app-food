@@ -1,13 +1,22 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
 
 const Header = () => {
   const [keyword, setKeyword] = useState("");
-  const [showMenu, setShowMenu] = useState(false);
+  const [user, setUser] = useState(null);
 
   const navigate = useNavigate();
-  const { user, logout } = useContext(AuthContext);
+
+  // Hàm load user
+  const loadUser = () => {
+    const savedUser = localStorage.getItem("user");
+    setUser(savedUser ? JSON.parse(savedUser) : null);
+  };
+
+  // Load user khi mở trang
+  useEffect(() => {
+    loadUser();
+  }, []);
 
   const handleSearch = () => {
     if (!keyword.trim()) return;
@@ -15,7 +24,11 @@ const Header = () => {
   };
 
   const handleLogout = () => {
-    logout();
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+
+    setUser(null);
+
     navigate("/");
   };
 
@@ -24,7 +37,10 @@ const Header = () => {
       {/* LOGO */}
       <h1
         className="text-white text-2xl font-bold cursor-pointer"
-        onClick={() => navigate("/")}
+        onClick={() => {
+          loadUser(); // cập nhật user khi quay về home
+          navigate("/");
+        }}
       >
         DaNangFood
       </h1>
@@ -51,47 +67,21 @@ const Header = () => {
       </div>
 
       {/* RIGHT MENU */}
-      <div className="flex items-center gap-6 text-white relative">
+      <div className="flex items-center gap-6 text-white">
         <span className="hidden md:block">Hotline: 1900.2280</span>
 
         {user ? (
-          <div className="relative">
-            {/* USER BUTTON */}
+          <div className="flex items-center gap-3">
+            <span className="bg-white text-orange-500 px-4 py-2 rounded font-semibold">
+              👤 {user.name || user.email}
+            </span>
+
             <button
-              onClick={() => setShowMenu(!showMenu)}
-              className="flex items-center gap-2 bg-white text-orange-500 px-3 py-1 rounded"
+              onClick={handleLogout}
+              className="bg-white text-orange-500 px-4 py-2 rounded"
             >
-              👤 {user?.name || user?.email}
+              Đăng xuất
             </button>
-
-            {/* DROPDOWN */}
-            {showMenu && (
-              <div className="absolute right-0 mt-2 w-44 bg-white text-black rounded shadow">
-                <button
-                  onClick={() => navigate("/profile")}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100"
-                >
-                  Profile
-                </button>
-
-                {/* ADMIN */}
-                {user?.role === "admin" && (
-                  <button
-                    onClick={() => navigate("/admin")}
-                    className="block w-full text-left px-4 py-2 hover:bg-gray-100"
-                  >
-                    Admin Dashboard
-                  </button>
-                )}
-
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100"
-                >
-                  Đăng xuất
-                </button>
-              </div>
-            )}
           </div>
         ) : (
           <button

@@ -13,10 +13,7 @@ import Profile from "./pages/Profile";
 import CategoryPage from "./pages/CategoryPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminRestaurants from "./pages/admin/AdminRestaurants";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminBookings from "./pages/admin/AdminBookings";
-import AdminRoute from "./components/AdminRoute";
+
 function App() {
   return (
     <>
@@ -30,8 +27,7 @@ function App() {
         <Route path="/restaurant/:id" element={<RestaurantDetail />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/category/:name" element={<CategoryPage />} />
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/restaurants" element={<AdminRestaurants />} />
+
         <Route
           path="/profile"
           element={
